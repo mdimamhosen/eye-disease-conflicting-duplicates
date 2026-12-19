@@ -35,3 +35,11 @@ RFMiD played no part in development: no model, preprocessing step or hyperparame
 
 ## Reporting
 - Results are reported whatever their direction, in the main text, including a null or negative result.
+
+## Deviation (recorded 2026-12-19, after the run)
+- The R1 seed-0 checkpoint no longer existed: it had been deleted after scoring, before R1 was added to the list of
+  kept checkpoints. A second kernel (`eye-rfmid-r1s0`) searched every earlier output and did not find it.
+  R1 is therefore evaluated with seeds 1 and 2, every R1 comparison uses the seeds both models share, and the
+  McNemar test for R1 comparisons uses seed 1 instead of seed 0.
+  Retraining seed 0 was rejected because the new model would not be the one scored on the other test sets.
+- All other checkpoints passed the internal agreement check (0.998 to 1.000).

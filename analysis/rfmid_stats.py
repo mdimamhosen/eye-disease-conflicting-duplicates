@@ -46,6 +46,8 @@ log = [f"RFMiD held-out evaluation, n = {len(Y)} single-label images",
        "class counts: " + ", ".join(f"{CLASSES[k]}={int((Y == k).sum())}" for k in np.unique(Y)),
        "checkpoint verification (internal prediction agreement): " +
        ", ".join(f"{r}/s{s}={META[r, s]['internal_prediction_agreement']}" for r, s in sorted(META))]
+SEEDS = lambda r: sorted(s for (q, s) in P if q == r)
+log.append("seeds per run: " + ", ".join(f"{r}={SEEDS(r)}" for r, _ in RUNS))
 assert all(META[k]["verified"] for k in META), "a checkpoint failed the internal agreement check"
 rows = {}
 for tag, keep in (("all", np.ones(len(Y), bool)), ("no_glaucoma", Y != GL)):
@@ -56,23 +58,24 @@ for tag, keep in (("all", np.ones(len(Y), bool)), ("no_glaucoma", Y != GL)):
         C[r, s] = c
         log.append(f"  {r:16s} s{s} acc={c.mean():.4f} macroF1={mf1(y, h):.4f}")
     for r, _ in RUNS:
-        a = [C[r, s].mean() for s in (0, 1, 2)]
+        a = [C[r, s].mean() for s in SEEDS(r)]
         rows[tag, r] = (np.mean(a), np.std(a, ddof=1))
         log.append(f"  {r:16s} mean/sd {np.mean(a):.4f} {np.std(a, ddof=1):.4f}")
     for a, b in PAIRS:
-        d = np.mean([C[a, s] for s in (0, 1, 2)], 0) - np.mean([C[b, s] for s in (0, 1, 2)], 0)
+        ss = [s for s in SEEDS(a) if s in SEEDS(b)]
+        d = np.mean([C[a, s] for s in ss], 0) - np.mean([C[b, s] for s in ss], 0)
         L, H = ci(d)
-        x, z = C[a, 0], C[b, 0]
+        x, z = C[a, ss[0]], C[b, ss[0]]
         n01, n10 = int((x & ~z).sum()), int((~x & z).sum())
         pm = binomtest(min(n01, n10), n01 + n10, .5).pvalue if n01 + n10 else 1.0
-        per = " ".join(f"{100 * (C[a, s].mean() - C[b, s].mean()):+.2f}" for s in (0, 1, 2))
-        log.append(f"  {a}-{b}: {per} | mean {100 * d.mean():+.2f} [{100 * L:+.2f}, {100 * H:+.2f}] | seed0 McNemar p={pm:.3g}")
+        per = " ".join(f"s{s}:{100 * (C[a, s].mean() - C[b, s].mean()):+.2f}" for s in ss)
+        log.append(f"  {a}-{b} seeds {ss}: {per} | mean {100 * d.mean():+.2f} [{100 * L:+.2f}, {100 * H:+.2f}] | seed{ss[0]} McNemar p={pm:.3g}")
         rows[tag, a, b] = (100 * d.mean(), 100 * L, 100 * H, pm)
 os.makedirs("tables", exist_ok=True)
 open("tables/rfmid_stats.txt", "w").write("\n".join(log) + "\n")
 print("\n".join(log))
 t = ["\\begin{tabular}{lcc}", "\\toprule", " & All mapped classes & Without glaucoma (ODC) \\\\", "\\midrule",
-     "\\multicolumn{3}{l}{\\emph{Accuracy, mean $\\pm$ SD over three seeds}}\\\\"]
+     "\\multicolumn{3}{l}{\\emph{Accuracy, mean $\\pm$ SD over seeds}}\\\\"]
 for r, lab in RUNS:
     t.append(f"{lab} & {rows['all', r][0]:.3f} $\\pm$ {rows['all', r][1]:.3f} & {rows['no_glaucoma', r][0]:.3f} $\\pm$ {rows['no_glaucoma', r][1]:.3f} \\\\")
 t += ["\\midrule", "\\multicolumn{3}{l}{\\emph{Difference in points, mean over seeds [95\\% CI]}}\\\\"]
