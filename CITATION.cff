@@ -3,7 +3,8 @@ message: "If you use this code or the conflict-group list, please cite it as bel
 title: "Conflicting duplicates in the Eye Disease Image Dataset: code, split, and held-out evaluation"
 authors:
   - family-names: Hosen
-    given-names: Imam
+    given-names: Md Imam
+    affiliation: "Department of Computer Science and Engineering, University of Barishal, Barishal, Bangladesh"
 license: MIT
 repository-code: "https://github.com/mdimamhosen/eye-disease-conflicting-duplicates"
 keywords:
