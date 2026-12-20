@@ -2,6 +2,8 @@
 
 Code, data split and analysis scripts for the paper (citation to be added on acceptance).
 
+Archived release: [doi:10.5281/zenodo.25441453](https://doi.org/10.5281/zenodo.25441453) (all versions: [10.5281/zenodo.25441452](https://doi.org/10.5281/zenodo.25441452)).
+
 ## Contents
 | Path | What it is |
 |---|---|
