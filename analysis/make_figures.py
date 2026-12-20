@@ -1,4 +1,5 @@
 """Method diagram and repeated-seed chart. usage: make_figures.py <original_split.csv> <eye_ablation dir>"""
+import utils.session
 import os, io, runpy, contextlib
 import numpy as np, matplotlib
 matplotlib.use("Agg"); import matplotlib.pyplot as plt
